@@ -132,6 +132,15 @@ def update_trip_status(
     return TripResponse.model_validate(trip_service.set_status(db, trip, update.status))
 
 
+@router.delete("/trips/{trip_id}", status_code=204)
+def delete_trip(trip_id: str, user_id: str = Depends(get_current_user_id), db: Session = Depends(get_db)):
+    """Permanently deletes a trip, draft or approved."""
+    trip = trip_service.get_trip(db, user_id, trip_id)
+    if trip is None:
+        raise HTTPException(status_code=404, detail="Trip not found")
+    trip_service.delete_trip(db, trip)
+
+
 def _get_editable_trip(db: Session, user_id: str, trip_id: str):
     trip = trip_service.get_trip(db, user_id, trip_id)
     if trip is None:

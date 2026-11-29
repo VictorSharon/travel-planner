@@ -79,6 +79,11 @@ def set_status(db: Session, trip: Trip, status: TripStatus) -> Trip:
     return trip
 
 
+def delete_trip(db: Session, trip: Trip) -> None:
+    db.delete(trip)
+    db.commit()
+
+
 def chat_edit_day(db: Session, trip: Trip, day_number: int, request: DayChatRequest) -> Optional[Tuple[str, bool, DayPlan]]:
     """Applies a chat message to one day with AI. Returns (reply, updated, day), or None if the day doesn't exist."""
     days = [DayPlan.model_validate(d) for d in trip.days]
